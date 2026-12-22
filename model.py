@@ -39,7 +39,8 @@ class GCN(nn.Module):
     neighbours and its neighbours' neighbours. the second layer outputs class
     logits directly, with no separate classifier head.
     """
-    def __init__(self, in_features : int, hidden_features : int, out_features : int):
+
+    def __init__(self, in_features : int, hidden_features : int, out_features : int, dropout : float = 0.5):
         """
         args:
             in_features: size of each node's input feature vector.
@@ -49,6 +50,7 @@ class GCN(nn.Module):
         super().__init__()
         self.layer1 = GCNLayer(in_features, hidden_features)
         self.layer2 = GCNLayer(hidden_features, out_features)
+        self.dropout = nn.Dropout(dropout)
 
     def forward(self, x : torch.Tensor, a_norm : torch.Tensor):
         """runs both layers with a relu between them.
@@ -60,8 +62,10 @@ class GCN(nn.Module):
         returns:
             class logits, shape (n, out_features). no softmax applied.
         """
+        x = self.dropout(x)
         x = self.layer1(x, a_norm)
         x = torch.relu(x)
+        x = self.dropout(x)
         x = self.layer2(x, a_norm)
         return x
     
