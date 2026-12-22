@@ -60,9 +60,9 @@ class GCN(nn.Module):
         returns:
             class logits, shape (n, out_features). no softmax applied.
         """
-        x = self.layer1(x)
+        x = self.layer1(x, a_norm)
         x = torch.relu(x)
-        x = self.layer2(x)
+        x = self.layer2(x, a_norm)
         return x
     
 
