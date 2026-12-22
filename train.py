@@ -123,3 +123,7 @@ def train() -> None:
     with torch.no_grad():
         logits = model(x, a_norm)
         print(f"test accuracy : {accuracy(logits, y, test_mask):.4f}")
+
+
+if __name__ == "__main__":
+    train()
