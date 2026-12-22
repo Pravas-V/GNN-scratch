@@ -78,6 +78,15 @@ def train() -> None:
     criterion = nn.CrossEntropyLoss()
     optimizer = torch.optim.AdamW(model.parameters(), lr=LEARNING_RATE, weight_decay=WEIGHT_DECAY)
 
+    model.eval()
+    with torch.no_grad():
+        logits = model(x, a_norm)
+        loss = criterion(logits[train_mask], y[train_mask])
+        print(f"epoch   0  loss {loss.item():.4f}  "
+              f"train {accuracy(logits, y, train_mask):.4f}  "
+              f"val {accuracy(logits, y, val_mask):.4f}  "
+              f"test {accuracy(logits, y, test_mask):.4f}")
+
     for epoch in range(1, EPOCHS + 1):
         model.train()
         logits = model(x, a_norm)
