@@ -3,6 +3,7 @@ import torch.nn as nn
 import numpy as np
 from data import load_cora
 from model import GCN
+import copy
 
 TRAIN_PER_CLASS = 20
 VAL_SIZE = 500
@@ -59,7 +60,7 @@ def accuracy(logits: torch.Tensor, y: torch.Tensor, mask: torch.Tensor) -> float
 
 
 def train() -> None:
-    """trains the gcn on cora, printing val accuracy, then reports test accuracy.
+    """trains the gcn on cora, keeping the best-val weights, then reports test accuracy.
 
     args:
         none.
@@ -87,6 +88,10 @@ def train() -> None:
               f"val {accuracy(logits, y, val_mask):.4f}  "
               f"test {accuracy(logits, y, test_mask):.4f}")
 
+    best_val = 0.0
+    best_epoch = 0
+    best_state = copy.deepcopy(model.state_dict())
+
     for epoch in range(1, EPOCHS + 1):
         model.train()
         logits = model(x, a_norm)
@@ -96,20 +101,25 @@ def train() -> None:
         loss.backward()
         optimizer.step()
 
+        model.eval()
+        with torch.no_grad():
+            logits = model(x, a_norm)
+            train_acc = accuracy(logits, y, train_mask)
+            val_acc = accuracy(logits, y, val_mask)
+
+        if val_acc > best_val:
+            best_val = val_acc
+            best_epoch = epoch
+            best_state = copy.deepcopy(model.state_dict())
+
         if epoch % 10 == 0:
-            model.eval()
-            with torch.no_grad():
-                logits = model(x, a_norm)
-                train_acc = accuracy(logits, y, train_mask)
-                val_acc = accuracy(logits, y, val_mask)
             print(f"epoch {epoch:3d} loss {loss.item():.4f} "
                   f"train {train_acc:.4f} val {val_acc:.4f}")
 
+    print(f"best val {best_val:.4f} at epoch {best_epoch}")
+
+    model.load_state_dict(best_state)
     model.eval()
     with torch.no_grad():
         logits = model(x, a_norm)
         print(f"test accuracy : {accuracy(logits, y, test_mask):.4f}")
-
-
-if __name__ == "__main__":
-    train()
