@@ -7,10 +7,10 @@ from model import GCN
 TRAIN_PER_CLASS = 20
 VAL_SIZE = 500
 TEST_SIZE = 1000
-HIDDEN_FEATURES = 50
-LEARNING_RATE = 0.05
-WEIGHT_DECAY = 0.1
-EPOCHS = 500
+HIDDEN_FEATURES = 16
+LEARNING_RATE = 0.01
+WEIGHT_DECAY = 5e-4
+EPOCHS = 200
 
 def make_masks(y: np.ndarray) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
     """20 labelled nodes per class for train, then 500 val and 1000 test from the rest.
@@ -96,7 +96,7 @@ def train() -> None:
         loss.backward()
         optimizer.step()
 
-        if epoch % 20 == 0:
+        if epoch % 10 == 0:
             model.eval()
             with torch.no_grad():
                 logits = model(x, a_norm)
